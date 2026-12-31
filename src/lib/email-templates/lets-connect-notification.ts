@@ -49,6 +49,9 @@ function coupleNames(submission: LetsConnectSubmission) {
   return submission.partnerName ? `${enquirer} & ${submission.partnerName}` : enquirer;
 }
 
+const CRM_WARNING =
+  'This enquiry was not saved in the CRM. Search the CRM for this email address, and add the lead by hand if it is not there.';
+
 const LABEL_CELL =
   "padding:8px 12px 8px 0;vertical-align:top;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:20px;letter-spacing:0.6px;text-transform:uppercase;color:#63684A";
 
@@ -60,6 +63,10 @@ const ROW_DIVIDER =
 
 const SECTION_DIVIDER = (topPadding: number) =>
   `<tr><td style="padding:${topPadding}px 48px 0 48px" class="pad"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%"><tr><td height="1" style="height:1px;line-height:1px;font-size:0;background-color:#E3D6B4">&nbsp;</td></tr></table></td></tr>`;
+
+const CRM_WARNING_ROW = `<tr><td style="padding:24px 48px 0 48px" class="pad">
+<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;padding:14px 18px;background-color:#F6D9D2;color:#7A1F12">${CRM_WARNING}</div>
+</td></tr>`;
 
 const SECTION_HEADING = (title: string, topPadding: number) =>
   `<tr><td style="padding:${topPadding}px 48px 0 48px" class="pad">
@@ -82,6 +89,7 @@ ${rows
 
 export function buildLetsConnectNotificationEmail(
   submission: LetsConnectSubmission,
+  savedToCrm: boolean,
   now: Date = new Date()
 ) {
   const lang = submission.lang === 'vi' ? 'vi' : 'en';
@@ -141,6 +149,7 @@ export function buildLetsConnectNotificationEmail(
 <div class="meta" style="font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:22px;mso-line-height-rule:exactly;color:#63684A;padding-top:6px">Submitted ${formatSubmittedAt(now)} · ${lang.toUpperCase()} form</div>
 </td></tr>
 
+${savedToCrm ? '' : CRM_WARNING_ROW}
 ${SECTION_DIVIDER(32)}
 
 ${SECTION_HEADING('Personal information', 30)}
@@ -172,6 +181,7 @@ ${SECTION_DIVIDER(40)}
 </body></html>`;
 
   const text = [
+    ...(savedToCrm ? [] : [CRM_WARNING, '']),
     `New enquiry from the website (${lang.toUpperCase()} form)`,
     `${couple} — submitted ${formatSubmittedAt(now)}`,
     '',
