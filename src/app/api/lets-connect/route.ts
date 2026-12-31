@@ -111,6 +111,7 @@ export async function POST(request: NextRequest) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Inquiry-Secret': erpSecret },
         body: JSON.stringify(submission),
+        signal: AbortSignal.timeout(15_000),
       });
       savedToCrm = res.ok;
       if (!res.ok) {
