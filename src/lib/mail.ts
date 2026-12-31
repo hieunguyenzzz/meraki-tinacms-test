@@ -15,14 +15,14 @@ const transporter = nodemailer.createTransport({
 
 const CONTACT_EMAIL_TO = process.env.CONTACT_EMAIL_TO || 'contact@merakiweddingplanner.com';
 
-export async function sendLetsConnectNotification(submission: LetsConnectSubmission) {
-  const { html, text } = buildLetsConnectNotificationEmail(submission);
+export async function sendLetsConnectNotification(submission: LetsConnectSubmission, savedToCrm: boolean) {
+  const { html, text } = buildLetsConnectNotificationEmail(submission, savedToCrm);
 
   await transporter.sendMail({
     from: `"Meraki Let's Connect" <${process.env.ZOHO_EMAIL}>`,
     to: CONTACT_EMAIL_TO,
     replyTo: submission.email,
-    subject: `Let's Connect: ${submission.firstName} ${submission.lastName}`,
+    subject: `${savedToCrm ? '' : '[NOT IN CRM] '}Let's Connect: ${submission.firstName} ${submission.lastName}`,
     text,
     html,
   });

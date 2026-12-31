@@ -101,7 +101,8 @@ export async function POST(request: NextRequest) {
   }
 
   // Best-effort sync to the ERP CRM (creates a Lead). Never block the couple's
-  // submission on it.
+  // submission on it; the notification email tells the team when it failed.
+  let savedToCrm = false;
   try {
     const erpUrl = process.env.ERP_INQUIRY_URL;
     const erpSecret = process.env.ERP_INQUIRY_SECRET;
@@ -110,17 +111,21 @@ export async function POST(request: NextRequest) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Inquiry-Secret': erpSecret },
         body: JSON.stringify(submission),
+        signal: AbortSignal.timeout(15_000),
       });
+      savedToCrm = res.ok;
       if (!res.ok) {
         console.error(`[lets-connect:${correlationId}] ERP lead create failed`, res.status);
       }
+    } else {
+      console.error(`[lets-connect:${correlationId}] ERP lead not created: ERP_INQUIRY_URL or ERP_INQUIRY_SECRET is not set`);
     }
   } catch (error) {
     console.error(`[lets-connect:${correlationId}] ERP lead create error`, error);
   }
 
   try {
-    await sendLetsConnectNotification(submission);
+    await sendLetsConnectNotification(submission, savedToCrm);
   } catch (error) {
     // Submission is already stored, so a notification failure shouldn't fail the request for the couple.
     console.error(`[lets-connect:${correlationId}] failed to send notification email`, error);

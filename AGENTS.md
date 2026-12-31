@@ -121,7 +121,7 @@ No `next/image` anywhere — `images.unoptimized = true` in `next.config.js`.
 1. Honeypot check on a hidden `company` field — returns a fake success if filled.
 2. Validates first name, last name, email.
 3. Persists to Postgres `lets_connect_submissions` (table is created on demand in `src/lib/db.ts`).
-4. Best-effort POST to the ERP (`ERP_INQUIRY_URL`, `X-Inquiry-Secret`) to create a Lead — failures are logged, never fatal.
+4. Best-effort POST to the ERP (`ERP_INQUIRY_URL`, `X-Inquiry-Secret`) to create a Lead — failures are logged, never fatal, and the notification email is marked `[NOT IN CRM]`.
 5. Sends a notification to `CONTACT_EMAIL_TO` and a thank-you to the couple via nodemailer/Zoho SMTP.
 
 Every log line carries a `correlationId`. Keep that pattern when extending the route.
